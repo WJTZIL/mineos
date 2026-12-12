@@ -1,15 +1,21 @@
-﻿namespace MineOS
+﻿using System;
+using System.IO;
+
+namespace MineOS
 {
     class PublicValues
     {
-        // Non-important "static void":
-        public static void Values()
-        { }
-
         // Public values
         public static string consoleInput;
-        public static string user = "root";
+        public static string user = "mineos";
         public static string machine = "mineos";
-        public static string version = "1.0";
+        public static string version = "1.1";
+
+        // Public path values
+        public static string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        public static string mineOSPath = System.IO.Path.Combine(appDataPath, "MineOS");
+        public static string installTypePath = System.IO.Path.Combine(mineOSPath, "installType");
+        public static string userPath = System.IO.Path.Combine(mineOSPath, "user");
+        public static string machinePath = System.IO.Path.Combine(mineOSPath, "machine");
     }
 }
