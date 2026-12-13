@@ -8,6 +8,8 @@ namespace MineOS
     {
         static string mineOS_InstallType = "live";
         static bool isInstallTypeCorrupted = false;
+        static bool doesUserFileExists = false;
+        static bool doesMachineFileExists = false;
         static string installType;
         static string user;
         static string machine;
@@ -30,17 +32,53 @@ namespace MineOS
                 }
                 else if (installType == "installed")
                 {
-                    user = File.ReadAllText(PublicValues.userPath);
-                    machine = File.ReadAllText(PublicValues.machinePath);
-
                     mineOS_InstallType = installType;
-                    PublicValues.user = user;
-                    PublicValues.machine = machine;
                 }
                 else
                 {
                     Console.WriteLine("installType file has unknown or corrupted content.");
                     mineOS_InstallType = "rollback";
+                    isInstallTypeCorrupted = true;
+
+                    // User file check
+                    if (!File.Exists(PublicValues.userPath))
+                    {
+                        Console.WriteLine("Cannot find specifed user name file.");
+                    }
+                    else
+                    {
+                        doesUserFileExists = true;
+                        user = File.ReadAllText(PublicValues.userPath);
+
+                        if (string.IsNullOrWhiteSpace(user))
+                        {
+                            Console.WriteLine("User file found, but its contents are empty.");
+                        }
+                        else
+                        {
+                            PublicValues.user = user;
+                        }
+                    }
+
+                    // Machine file check
+                    if (!File.Exists(PublicValues.machinePath))
+                    {
+                        Console.WriteLine("Cannot find specifed machine name file.");
+                    }
+                    else
+                    {
+                        doesMachineFileExists = true;
+                        machine = File.ReadAllText(PublicValues.machinePath);
+
+                        if (string.IsNullOrWhiteSpace(machine))
+                        {
+                            Console.WriteLine("Machine file found, but its contents are empty");
+                        }
+                        else
+                        {
+                            PublicValues.machine = machine;
+                        }
+                    }
                 }
             }
 
@@ -136,6 +174,18 @@ namespace MineOS
             {
                 return;
             }
+            else if (PublicValues.consoleInput == "help")
+            {
+                Console.WriteLine(
+                    $"MineOS {PublicValues.version} All Commands\n\n" +
+                    "whoami - Displays user and machine name\n" +
+                    "ver - Displays MineOS version\n" +
+                    "install - Installs MineOS (command avaliable only in Live CD.)\n" +
+                    "reboot - Reboots MineOS\n" +
+                    "exit - Exits MineOS\n"
+                );
+                MainConsole();
+            }
             else
             {
                 Console.WriteLine("Incorrect command.");
@@ -163,18 +213,49 @@ namespace MineOS
 
         static void RecoveryMode()
         {
+            Console.Clear();
+
             Console.WriteLine($"MineOS {PublicValues.version} Recovery Mode");
             Console.WriteLine("What happened?");
+
             if (isInstallTypeCorrupted)
             {
                 Console.WriteLine("installType file has unknown or corrupted content.");
+                Console.WriteLine("Restore installType file by typing restore");
+                
+                string input = Console.ReadLine();
+
+                if (input == "restore")
+                {
+                    if (doesUserFileExists && doesMachineFileExists)
+                    {
+                        mineOS_InstallType = "installed";
+                    }
+                    else
+                    {
+                        mineOS_InstallType = "live";
+                    }
+
+                    System.IO.File.WriteAllText(
+                       System.IO.Path.Combine(PublicValues.mineOSPath, "installType"),
+                       mineOS_InstallType
+                    );
+
+                    Console.WriteLine($"installType file restored with a state of {mineOS_InstallType}, type anything to reboot MineOS.");
+                    Console.ReadLine();
+
+                    Main();
+                }
+                else
+                {
+                    RecoveryMode();
+                }
             }
             else
             {
                 Console.WriteLine("Unknown reason.");
+                Console.ReadLine();
             }
-
-            Console.ReadLine();
         }
     }
 }
