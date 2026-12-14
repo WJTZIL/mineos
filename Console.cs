@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading;
 using System.IO;
+using System.Threading.Tasks;
 
 namespace MineOS
 {
@@ -16,12 +17,16 @@ namespace MineOS
 
         static void Main()
         {
-            Console.Clear(); // Clears the console
-
             if (!Directory.Exists(PublicValues.mineOSPath))
             {
                 Directory.CreateDirectory(PublicValues.mineOSPath);
             }
+
+            // Writes/overwrites version file
+            System.IO.File.WriteAllText(
+               System.IO.Path.Combine(PublicValues.mineOSPath, "version"),
+               PublicValues.version
+            );
 
             if (File.Exists(PublicValues.installTypePath))
             {
@@ -33,6 +38,8 @@ namespace MineOS
                 else if (installType == "installed")
                 {
                     mineOS_InstallType = installType;
+
+                    UserMachineCheck();
                 }
                 else
                 {
@@ -40,45 +47,7 @@ namespace MineOS
                     mineOS_InstallType = "rollback";
                     isInstallTypeCorrupted = true;
 
-                    // User file check
-                    if (!File.Exists(PublicValues.userPath))
-                    {
-                        Console.WriteLine("Cannot find specifed user name file.");
-                    }
-                    else
-                    {
-                        doesUserFileExists = true;
-                        user = File.ReadAllText(PublicValues.userPath);
-
-                        if (string.IsNullOrWhiteSpace(user))
-                        {
-                            Console.WriteLine("User file found, but its contents are empty.");
-                        }
-                        else
-                        {
-                            PublicValues.user = user;
-                        }
-                    }
-
-                    // Machine file check
-                    if (!File.Exists(PublicValues.machinePath))
-                    {
-                        Console.WriteLine("Cannot find specifed machine name file.");
-                    }
-                    else
-                    {
-                        doesMachineFileExists = true;
-                        machine = File.ReadAllText(PublicValues.machinePath);
-
-                        if (string.IsNullOrWhiteSpace(machine))
-                        {
-                            Console.WriteLine("Machine file found, but its contents are empty");
-                        }
-                        else
-                        {
-                            PublicValues.machine = machine;
-                        }
-                    }
+                    UserMachineCheck();
                 }
             }
 
@@ -99,8 +68,51 @@ namespace MineOS
                 Thread.Sleep(1500);
             }
 
-            // Loads console interface
+            // Main console
             MainConsole();
+        }
+        
+        static void UserMachineCheck()
+        {
+            // User file check
+            if (!File.Exists(PublicValues.userPath))
+            {
+                Console.WriteLine("Cannot find specifed user name file.");
+            }
+            else
+            {
+                doesUserFileExists = true;
+                user = File.ReadAllText(PublicValues.userPath);
+
+                if (string.IsNullOrWhiteSpace(user))
+                {
+                    Console.WriteLine("User file found, but its contents are empty.");
+                }
+                else
+                {
+                    PublicValues.user = user;
+                }
+            }
+
+            // Machine file check
+            if (!File.Exists(PublicValues.machinePath))
+            {
+                Console.WriteLine("Cannot find specifed machine name file.");
+            }
+            else
+            {
+                doesMachineFileExists = true;
+                machine = File.ReadAllText(PublicValues.machinePath);
+
+                if (string.IsNullOrWhiteSpace(machine))
+                {
+                    Console.WriteLine("Machine file found, but its contents are empty");
+                }
+                else
+                {
+                    PublicValues.machine = machine;
+                }
+            }
         }
 
         // Console
@@ -180,6 +192,7 @@ namespace MineOS
                     $"MineOS {PublicValues.version} All Commands\n\n" +
                     "whoami - Displays user and machine name\n" +
                     "ver - Displays MineOS version\n" +
+                    "reset - Resets MineOS.\n" +
                     "install - Installs MineOS (command avaliable only in Live CD.)\n" +
                     "reboot - Reboots MineOS\n" +
                     "exit - Exits MineOS\n"

@@ -9,7 +9,7 @@ namespace MineOS
         public static string consoleInput;
         public static string user = "mineos";
         public static string machine = "mineos";
-        public static string version = "1.2";
+        public static string version = "1.3";
 
         // Public path values
         public static string appDataPath = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
